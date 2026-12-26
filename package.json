@@ -4,8 +4,7 @@
   "main": "index.js",
   "scripts": {
     "start": "node server.js",
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "dev:classroom": "nodemon classroom/server.js",
+    "test": "node --test tests/app.test.js",
     "dev": "nodemon server.js",
     "dev:app": "nodemon app.js",
     "migrate:images": "node init/fixImages.js"

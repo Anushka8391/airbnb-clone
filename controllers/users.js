@@ -5,12 +5,11 @@ module.exports.renderSignupForm=(req,res)=>{
 };
 
 
-module.exports.signup=async (req,res)=>{
+module.exports.signup=async (req,res,next)=>{
     try{
      let {username, email, password}=req.body;
      const newUser=new User({username,email});
      const registeredUser=await User.register(newUser,password);
-     console.log(registeredUser);
      req.login(registeredUser, err => {
         if (err) {
             return next(err);
@@ -20,7 +19,7 @@ module.exports.signup=async (req,res)=>{
     });
      
     }catch(e){
-        req.flash("error",e.message);
+        req.flash("error", e.code === 11000 ? "That email is already registered." : e.message);
         res.redirect("/signup");
     } 
 

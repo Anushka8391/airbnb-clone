@@ -99,7 +99,7 @@
       <div class="col">
         <div class="card listing-card mb-4">
           <a href="/listings/<%= listing._id %>" class="listing-link">
-            <img src="<%= listing.image.url %>" class="card-img-top" alt="listing_image" style="height:20rem"/>
+            <img src="<%= listing.imageUrl %>" class="card-img-top" alt="listing_image" style="height:20rem"/>
             <div class="card-img-overlay"></div>
           </a>
           <div class="card-body listing-card-body">
@@ -107,7 +107,7 @@
               <p class="card-text mb-2">
                 <b><%= listing.title %></b><br>
                 &#8377; <%= listing.price.toLocaleString("en-IN") %> / night
-                <i id="tax-info"> &nbsp; &nbsp;+18% GST</i>
+                <i class="tax-info"> &nbsp; &nbsp;+18% GST</i>
               </p>
             </a>
             <% if (currentUser && listing.owner && currentUser._id.toString() === listing.owner._id.toString()) { %>
@@ -125,7 +125,7 @@
 </div>
 
 <script>
-  let taxSwitch = document.getElementById("flexSwitchCheckDefault");
+  let taxSwitch = document.getElementById("switchCheckDefault");
 
 taxSwitch.addEventListener("change", () => {
     let taxInfo = document.getElementsByClassName("tax-info");

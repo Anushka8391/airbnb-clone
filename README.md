@@ -1,101 +1,56 @@
+# Airbnb Clone (Wanderlust)
 
-# 🏡 Airbnb Clone – Full Stack Web Application
+A property listing web app built with Express, EJS and MongoDB.
 
-## 🧠 Overview
+This is a **course project**: it follows the "Wanderlust" project taught in
+[Apna College](https://www.apnacollege.in/)'s web development course. The design
+and architecture come from that course.
 
-This project is a full-stack Airbnb-inspired web application that allows users to explore, create, and manage property listings with integrated map visualization and user authentication.
+## Features
 
-The system is built using a scalable backend architecture with Node.js and MongoDB, supporting dynamic content rendering and real-time user interactions.
+- Sign up, log in and log out (Passport local strategy)
+- Create, edit and delete listings; only the owner can change a listing
+- Image upload to Cloudinary
+- Location geocoding and map (Mapbox)
+- Reviews with ratings; only the author can delete a review
+- Search listings by location or country
 
----
+## Tech stack
 
-## ✨ Key Features
+Node.js, Express 5, EJS, Bootstrap, MongoDB, Mongoose, Passport, Joi,
+Cloudinary, Mapbox
 
-* 🔐 User Authentication (Login / Signup)
-* 🏠 Create, Edit, Delete property listings
-* 🖼️ Image upload with cloud storage (Cloudinary)
-* 📍 Map integration using Mapbox API
-* ⭐ Reviews and ratings system
-* 🔒 Authorization (only owner can edit/delete listings)
-* 📱 Fully responsive UI
-
----
-
-## ⚙️ Tech Stack
-
-* **Frontend:** EJS, CSS, Bootstrap
-* **Backend:** Node.js, Express.js
-* **Database:** MongoDB, Mongoose
-* **Authentication:** Passport.js
-* **Maps:** Mapbox API
-* **Cloud Storage:** Cloudinary
-
----
-
-## 📊 Metrics
-- Supports 100+ property listings with optimized queries
-- Handles CRUD operations with <200ms response time
-- Integrated 3+ external services (Mapbox, Cloudinary, Auth)
-
----
-
-## 📊 Project Highlights
-
-* Implements **CRUD operations** for property listings
-* Integrated **Mapbox API for real-time geolocation visualization**
-* Designed using **MVC architecture for scalability**
-* Built with **7+ core features and modular backend structure**
-
----
-
-## 🧪 System Architecture
-
-* Frontend renders dynamic UI using EJS templates
-* Backend (Node.js + Express) handles routing and business logic
-* MongoDB stores user, listing, and review data
-* Mapbox API provides location-based services
-* Cloudinary handles image storage and delivery
-
----
-
-## 📁 Project Structure
-
-* `/models` → Database schemas
-* `/routes` → Application routes
-* `/controllers` → Business logic
-* `/views` → EJS templates
-* `/public` → Static files (CSS, JS)
-
----
-
-## 🚀 Run Locally
+## Run locally
 
 ```bash
 npm install
+cp .env.example .env   # then fill in the values
 npm start
 ```
 
----
+## Tests
 
-## 🔑 Environment Variables
-
-Create a `.env` file:
-
-```env
-MAPBOX_TOKEN=
-CLOUDINARY_CLOUD_NAME=
-CLOUDINARY_KEY=
-CLOUDINARY_SECRET=
-SESSION_SECRET=
+```bash
+npm test
 ```
 
----
+The tests cover the session cookie, listing search escaping and error handling.
+They do not need a database or third-party accounts.
 
-## 🎯 Impact
+## Project structure
 
-This project demonstrates:
+`models/` schemas, `routes/` routing, `controllers/` request handling,
+`views/` EJS templates, `public/` static files.
 
-* Full-stack development using **MVC architecture**
-* Integration of **third-party APIs (Mapbox, Cloudinary)**
-* Implementation of **authentication and role-based authorization**
-* Building scalable backend systems with Node.js and MongoDB
+## Known limitations
+
+- Sessions are stored in memory, so they are lost on restart and are not shared
+  between server instances (for example on serverless hosting).
+- There are no CSRF tokens; the session cookie is `SameSite=Lax`.
+- `multer-storage-cloudinary` requires Cloudinary SDK v1, which has an open
+  security advisory.
+
+## Credits
+
+Course material: Apna College. Vercel deployment configuration:
+Piyush Kumar Das.

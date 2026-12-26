@@ -26,7 +26,7 @@ module.exports.isOwner=async (req,res,next)=>{
         req.flash("error","Listing you requested for does not exist!");
         return res.redirect("/listings");
     }
-    if(!listing.owner.equals(res.locals.currentUser._id)){
+    if(!listing.owner?.equals(res.locals.currentUser._id)){
         req.flash("error","You are not the owner of this listing!");
         return res.redirect(`/listings/${id}`);
        
@@ -58,8 +58,13 @@ module.exports.validateListing = (req, res, next) => {
 
         module.exports.isReviewAuthor=async (req,res,next)=>{
             let{id,reviewId}=req.params;
-    let listing=await Review.findById(reviewId);
-    if(!listing.author.equals(res.locals.currentUser._id)){
+    const review=await Review.findById(reviewId);
+    const belongsToListing=await Listing.exists({_id: id, reviews: reviewId});
+    if(!review || !belongsToListing){
+        req.flash("error","Review not found!");
+        return res.redirect(`/listings/${id}`);
+    }
+    if(!review.author?.equals(res.locals.currentUser._id)){
         req.flash("error","You are not the author of this review!");
         return res.redirect(`/listings/${id}`);
        

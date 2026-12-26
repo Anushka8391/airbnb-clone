@@ -72,13 +72,15 @@
         <% for (review of listing.reviews) { %>
           <div class="card col-md-5 ms-md-3 mb-3">
             <div class="card-body">
-              <h5 class="card-title">@<%= review.author.username %></h5>
+              <h5 class="card-title">@<%= review.author ? review.author.username : "deleted user" %></h5>
               <p class="starability-result card-text" data-rating="<%= review.rating %>">Rated: <%= review.rating %> stars</p>
               <p class="card-text"><%= review.comment %></p>
 
+              <% if (currentUser && review.author && String(currentUser._id) === String(review.author._id)) { %>
               <form class="mb-3" method="POST" action="/listings/<%= listing._id %>/reviews/<%= review._id %>?_method=DELETE">
                 <button class="btn btn-sm btn-dark">Delete</button>
               </form>
+              <% } %>
             </div>
           </div>
         <% } %>

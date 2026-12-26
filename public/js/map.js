@@ -23,6 +23,14 @@ window.addEventListener("load", () => {
   const country = mapEl.dataset.country || "";
   const coordinates = [lng, lat];
 
+  // Build the popup from text nodes: listing fields are user input.
+  const popupContent = document.createElement("div");
+  const heading = document.createElement("h4");
+  heading.textContent = location;
+  const note = document.createElement("p");
+  note.textContent = "Exact Location provided after booking";
+  popupContent.append(heading, note);
+
   mapboxgl.accessToken = MAP_TOKEN;
 
   const map = new mapboxgl.Map({
@@ -35,9 +43,7 @@ window.addEventListener("load", () => {
   new mapboxgl.Marker({ color: "#fe424d" })
     .setLngLat(coordinates)
     .setPopup(
-      new mapboxgl.Popup({ offset: 25 }).setHTML(
-        `<h4>${location}</h4><p>Exact Location provided after booking</p>`
-      )
+      new mapboxgl.Popup({ offset: 25 }).setDOMContent(popupContent)
     )
     .addTo(map);
 

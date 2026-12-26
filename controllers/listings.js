@@ -1,12 +1,12 @@
 const Listing = require("../models/listing");
+const escapeRegex = require("../utils/escapeRegex.js");
+const ExpressError = require("../utils/ExpressError.js");
 const mbxGeocoding = require("@mapbox/mapbox-sdk/services/geocoding");
 
 const DEFAULT_IMAGE_URL =
   "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=800&q=60";
 
 const MAP_TOKEN = process.env.MAP_TOKEN;
-
-console.log("MAP_TOKEN =", MAP_TOKEN);
 
 const geocodingClient = mbxGeocoding({
   accessToken: MAP_TOKEN,
@@ -36,7 +36,13 @@ const normalizeListingImage = (listing) => {
 const normalizeListingsImage = (listings) => listings.map((listing) => normalizeListingImage(listing));
 
 module.exports.index=async(req, res) => {
-  const allListings = await Listing.find({}).populate("owner");
+  const { location } = req.query;
+  const filter = {};
+  if (typeof location === "string" && location.trim()) {
+    const term = new RegExp(escapeRegex(location.trim().slice(0, 100)), "i");
+    filter.$or = [{ location: term }, { country: term }];
+  }
+  const allListings = await Listing.find(filter).populate("owner");
   normalizeListingsImage(allListings);
   res.render("listings/index.ejs", {allListings});
 }
@@ -86,7 +92,7 @@ module.exports.showListing=async(req, res) => {
 //     newListing.geometry = response.body.features.length
 //       ? response.body.features[0].geometry
 //       : { type: "Point", coordinates: [77.209, 28.6139] };
-//     let savedListing = await newListing.save();
+//     await newListing.save();
 //     console.log(savedListing);
 
 //     req.flash("success","New Listing created")
@@ -94,6 +100,10 @@ module.exports.showListing=async(req, res) => {
 // };
 
 module.exports.createListing = async (req, res, next) => {
+  if (!req.file) {
+    throw new ExpressError(400, "Please upload a listing image.");
+  }
+
   let response = await geocodingClient.forwardGeocode({
     query: `${req.body.listing.location}, ${req.body.listing.country}`,
     limit: 1,
@@ -119,8 +129,7 @@ module.exports.createListing = async (req, res, next) => {
     };
   }
 
-  let savedListing = await newListing.save();
-  console.log(savedListing);
+  await newListing.save();
 
   req.flash("success", "New Listing created");
   res.redirect("/listings");
@@ -139,10 +148,9 @@ module.exports.createListing = async (req, res, next) => {
     const listing = await Listing.findById(id);
     if(!listing){
         req.flash("error","Listing you requested for does not exist!")
-        res.redirect("/listings");
+        return res.redirect("/listings");
     }
-    let originalImageUrl=listing.image.url;
-    originalImageUrl.replace("/upload","/upload/w_250");
+    const originalImageUrl=(listing.image?.url || DEFAULT_IMAGE_URL).replace("/upload","/upload/w_250");
     res.render("listings/edit.ejs", {listing, originalImageUrl});
 };
 
@@ -210,8 +218,7 @@ module.exports.updateListing = async (req, res) => {
 
 module.exports.destroyListing=async(req, res) => {
     let {id} = req.params;
-    let deleatedListing= await Listing.findByIdAndDelete(id);
-    console.log(deleatedListing);
+    await Listing.findByIdAndDelete(id);
   req.flash("success","Listing deleted")
     res.redirect("/listings");
 

@@ -45,7 +45,7 @@ async function main() {
 }
 
 app.set("view engine", "ejs");
-app.set("views", [path.join(__dirname, "views"), path.join(__dirname, "classroom", "views")]);
+app.set("views", path.join(__dirname, "views"));
 app.use(express.urlencoded({extended: true}));
 app.use(methodOverride('_method'));
 app.engine('ejs', ejsMate);
@@ -53,15 +53,25 @@ app.use(express.static(path.join(__dirname, "/public")));
 
 
 
+const sessionSecret = process.env.SECRET || process.env.SESSION_SECRET;
+if (!sessionSecret) {
+    throw new Error("Set the SECRET environment variable to a long random value.");
+}
+
+const isProduction = process.env.NODE_ENV === "production";
+if (isProduction) {
+    app.set("trust proxy", 1); // needed for secure cookies behind the host's proxy
+}
+
 const sessionOptions = {
     name: 'connect.sid',
-    secret: process.env.SECRET,
+    secret: sessionSecret,
     resave: false,
-    saveUninitialized: true,
+    saveUninitialized: false,
     cookie: {
-        expires: Date.now() + 7 * 24 * 60 * 60 * 1000, // 1 week
         httpOnly: true,
-        secure: false,
+        sameSite: 'lax',
+        secure: isProduction,
         maxAge: 24 * 60 * 60 * 1000 // 1 day
     }
 };
@@ -104,8 +114,6 @@ app.get("/", (req, res) => {
     res.redirect("/listings");
 });
 
-const classroomRouter = require('./classroom/routes/classroom');
-app.use('/', classroomRouter);
 app.use("/listings", listingRouter);
 app.use("/listings/:id/reviews", reviewRouter);
 app.use("/",userRouter);
@@ -116,6 +124,10 @@ app.use((req, res, next) => {
 
 app.use((err, req, res, next) => {
     let {statusCode = 500, message = "Something went wrong!"} = err;
+    if (statusCode >= 500) {
+        console.error(err);
+        message = "Something went wrong!";
+    }
     res.status(statusCode).render("error.ejs", {message});
     // res.status(statusCode).send(message);
 });
